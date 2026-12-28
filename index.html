@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DivideConto</title>
+<meta name="theme-color" content="#0b0b14">
+<meta name="description" content="Dividi il conto di una cena, una serata o una consegna a domicilio tra amici.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DivideConto">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" id="ati">
+<link rel="manifest" id="mf">
+<style>
+:root{--bg:#0b0b14;--card:#151527;--card2:#1e1e36;--line:#2b2b4a;--tx:#f2f2fb;--mut:#9b9bbb;--vio:#8b5cf6;--vio2:#6d3df0;--grn:#22c55e;--amb:#f5a524;--red:#f87171}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+#app{max-width:560px;margin:0 auto;min-height:100dvh;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(110px + env(safe-area-inset-bottom,0px))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+h1{margin:0;font-size:24px;letter-spacing:-.02em}
+h1 span{color:var(--vio)}
+h2{margin:0 0 12px;font-size:17px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--card);border:1px solid var(--line);padding:4px;border-radius:18px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:5;margin-bottom:14px}
+.tabs button{min-height:46px;border:0;border-radius:14px;background:none;color:var(--mut);font:600 15px inherit;font-family:inherit;cursor:pointer}
+.tabs button.on{background:linear-gradient(135deg,var(--vio),var(--vio2));color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{min-width:0}
+input{width:100%;min-height:50px;background:var(--card2);border:1px solid var(--line);border-radius:14px;color:var(--tx);padding:0 14px;font:16px inherit;font-family:inherit;outline:0}
+input:focus{border-color:var(--vio);box-shadow:0 0 0 3px #8b5cf633}
+input.big{font-size:26px;font-weight:700;min-height:60px}
+label{display:block;color:var(--mut);font-size:14px;margin:0 0 6px}
+.btn{min-height:50px;padding:0 18px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--vio),var(--vio2));color:#fff;font:700 16px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--card2);border:1px solid var(--line);color:var(--tx)}
+.btn.sm{min-height:40px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.35}
+.ic{flex:none;width:46px;height:46px;border:0;border-radius:14px;background:var(--card2);color:var(--mut);font-size:18px;cursor:pointer}
+.ic:active{color:var(--red)}
+.person{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.person:first-of-type{border-top:0}
+.av{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,var(--vio),var(--grn));color:#fff}
+.person b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mut{color:var(--mut);font-size:14px}
+.box{border-radius:16px;padding:14px;margin-bottom:12px;border:1px solid var(--line);background:var(--card2)}
+.box.ok{background:#22c55e1c;border-color:#22c55e77}
+.box.warn{background:#f5a5241c;border-color:#f5a52477}
+.box b{font-size:19px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:none;color:var(--mut);font:600 14px inherit;font-family:inherit;cursor:pointer}
+.chip.on{background:#8b5cf62b;border-color:var(--vio);color:#fff}
+.xr{padding:12px 0;border-top:1px solid var(--line)}
+.xr:first-of-type{border-top:0;padding-top:0}
+.q{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.q:first-of-type{border-top:0}
+.q .n{flex:1;min-width:0}
+.q .n b{display:block;overflow:hidden;text-overflow:ellipsis}
+.q .v{font-size:20px;font-weight:800}
+.t{display:flex;gap:10px;padding:12px 0;border-top:1px solid var(--line);line-height:1.35}
+.t:first-of-type{border-top:0}
+.t i{font-style:normal;flex:none}
+.empty{text-align:center;padding:28px 12px;color:var(--mut)}
+.empty .btn{margin-top:14px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:9;background:#0b0b14ee;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+.bar div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--grn);color:#04210f;font-weight:700;padding:12px 18px;border-radius:14px;opacity:0;pointer-events:none;transition:.2s;z-index:20}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Divide<span>Conto</span></h1>
+    <button class="btn ghost sm" data-act="reset">Nuovo conto</button>
+  </header>
+  <nav class="tabs">
+    <button data-act="tab" data-i="0">👥 Persone</button>
+    <button data-act="tab" data-i="1">🧾 Spese</button>
+    <button data-act="tab" data-i="2">✅ Risultati</button>
+  </nav>
+  <main id="v"></main>
+</div>
+<div class="bar"><div>
+  <button class="btn ghost" id="back" data-act="back">← Indietro</button>
+  <button class="btn" data-act="copy">📋 Copia riepilogo</button>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ---------- Utilità ---------- */
+const $ = s => document.querySelector(s);
+const KEY = 'divideconto.v1';
+const eur = c => new Intl.NumberFormat('it-IT', {style:'currency', currency:'EUR'}).format(c / 100);
+const cents = v => Math.round((parseFloat(String(v).replace(',', '.')) || 0) * 100);
+const uid = () => Math.random().toString(36).slice(2, 9);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const blank = () => ({tab:0, people:[], total:'', extras:[]});
+
+/* ---------- Stato e persistenza ---------- */
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+if (!S || !Array.isArray(S.people) || !Array.isArray(S.extras)) S = blank();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+/* ---------- Calcolo ---------- */
+function split(amount, idx, out) {
+  const n = idx.length; if (!n) return;
+  const b = Math.floor(amount / n); let r = amount - b * n;
+  idx.forEach(i => { out[i] += b + (r-- > 0 ? 1 : 0); });
+}
+function calc() {
+  const P = S.people, T = cents(S.total);
+  const q = P.map(() => 0), xs = P.map(() => 0), ex = [];
+  let exSum = 0;
+  S.extras.forEach(e => {
+    const a = cents(e.amt);
+    const idx = P.map((p, i) => e.excl.includes(p.id) ? -1 : i).filter(i => i >= 0);
+    if (a > 0 && idx.length) {
+      exSum += a; split(a, idx, xs);
+      ex.push({d: e.desc || 'Extra', a, names: idx.map(i => P[i].name)});
+    }
+  });
+  const T2 = Math.max(T, exSum);
+  split(T2 - exSum, P.map((p, i) => i), q);
+  q.forEach((v, i) => q[i] = v + xs[i]);
+  const adv = P.map(p => cents(p.adv));
+  const A = adv.reduce((a, b) => a + b, 0), diff = A - T2;
+  const bal = adv.map((a, i) => a - q[i]);
+
+  // Resto del corriere: assegnato a chi è più in credito
+  const change = [];
+  if (diff > 0) {
+    let r = diff;
+    bal.map((b, i) => [b, i]).sort((x, y) => y[0] - x[0]).forEach(([b, i]) => {
+      if (r > 0 && b > 0) { const t = Math.min(r, b); change.push({i, a: t}); bal[i] -= t; r -= t; }
+    });
+  }
+  // Pareggio con il minor numero di trasferimenti (abbinamenti esatti, poi greedy)
+  const d = [], c = [], tr = [];
+  bal.forEach((b, i) => { if (b < 0) d.push({i, a: -b}); else if (b > 0) c.push({i, a: b}); });
+  d.slice().forEach(x => {
+    const j = c.findIndex(y => y.a === x.a);
+    if (j >= 0) { tr.push({f: x.i, t: c[j].i, a: x.a}); c.splice(j, 1); d.splice(d.indexOf(x), 1); }
+  });
+  while (d.length && c.length) {
+    d.sort((a, b) => b.a - a.a); c.sort((a, b) => b.a - a.a);
+    const x = d[0], y = c[0], t = Math.min(x.a, y.a);
+    tr.push({f: x.i, t: y.i, a: t}); x.a -= t; y.a -= t;
+    if (!x.a) d.shift(); if (!y.a) c.shift();
+  }
+  return {T, T2, exSum, exOver: exSum > T && T > 0, q, xs, ex, adv, A, diff, change, tr, pending: d, missing: diff < 0 ? -diff : 0};
+}
+
+/* ---------- Viste ---------- */
+function statusHTML(r) {
+  let h = '';
+  if (r.exOver) h += `<div class="box warn">⚠️ Gli extra (${eur(r.exSum)}) superano il totale: uso ${eur(r.T2)} come totale.</div>`;
+  if (!r.T2 && !r.A) return h + '<div class="box">Inserisci il totale dello scontrino e gli anticipi versati.</div>';
+  if (r.diff > 0) h += `<div class="box ok">🛵 Resto del corriere<br><b>${eur(r.diff)}</b><div class="mut">Anticipi ${eur(r.A)} − totale ${eur(r.T2)}</div></div>`;
+  else if (r.diff < 0) h += `<div class="box warn">⚠️ Mancano <b>${eur(r.missing)}</b><div class="mut">Gli anticipi (${eur(r.A)}) non coprono il totale (${eur(r.T2)}).</div></div>`;
+  else h += '<div class="box ok">✅ Gli anticipi coprono esattamente il totale.</div>';
+  return h;
+}
+function vPeople() {
+  const list = S.people.map(p => `<div class="person"><div class="av">${esc(p.name[0].toUpperCase())}</div><b>${esc(p.name)}</b><button class="ic" aria-label="Rimuovi ${esc(p.name)}" data-act="rm" data-id="${p.id}">✕</button></div>`).join('');
+  return `<div class="card"><h2>Chi c'è a tavola?</h2>
+    <div class="row"><input id="pn" placeholder="Nome" autocomplete="off" autocapitalize="words" maxlength="30"><button class="btn" data-act="add">Aggiungi</button></div></div>
+    <div class="card">${list || '<div class="empty">Nessuno ancora. Aggiungi i partecipanti con il campo qui sopra.</div>'}</div>
+    ${S.people.length > 1 ? '<button class="btn" style="width:100%" data-act="tab" data-i="1">Continua con le spese</button>' : ''}`;
+}
+function vSpese() {
+  if (!S.people.length) return '<div class="card empty">Aggiungi prima le persone.<br><button class="btn" data-act="tab" data-i="0">Vai a Persone</button></div>';
+  const adv = S.people.map(p => `<div style="margin-bottom:10px"><label>${esc(p.name)} ha anticipato</label><input type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,00" data-adv="${p.id}" value="${esc(p.adv)}"></div>`).join('');
+  const ex = S.extras.map(e => `<div class="xr"><div class="row">
+      <input placeholder="Es. Tiramisù" data-ed="${e.id}" value="${esc(e.desc)}" maxlength="40">
+      <input type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,00" data-ea="${e.id}" value="${esc(e.amt)}" style="max-width:104px">
+      <button class="ic" aria-label="Rimuovi extra" data-act="rmx" data-x="${e.id}">✕</button></div>
+      <div class="chips">${S.people.map(p => `<button class="chip ${e.excl.includes(p.id) ? '' : 'on'}" data-act="chip" data-x="${e.id}" data-p="${p.id}">${esc(p.name)}</button>`).join('')}</div>
+      <div class="mut" style="margin-top:6px">Diviso tra chi è evidenziato</div></div>`).join('');
+  return `<div class="card"><label for="tot">Totale reale scontrino / ordine (€)</label>
+      <input class="big" id="tot" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,00" value="${esc(S.total)}"></div>
+    <div id="st">${statusHTML(calc())}</div>
+    <div class="card"><h2>Anticipi versati</h2>${adv}</div>
+    <div class="card"><h2>Spese singole / extra</h2>
+      <div class="mut" style="margin:-6px 0 12px">Bevande o dolci pagati solo da alcuni: toccando un nome lo escludi da quell'extra. Il resto del totale si divide in parti uguali.</div>
+      ${ex}<button class="btn ghost" style="width:100%;margin-top:6px" data-act="addx">+ Aggiungi extra</button></div>`;
+}
+function vRes() {
+  if (!S.people.length) return '<div class="card empty">Nessun partecipante.<br><button class="btn" data-act="tab" data-i="0">Vai a Persone</button></div>';
+  const r = calc();
+  if (!r.T2) return '<div class="card empty">Inserisci il totale dello scontrino per vedere le quote.<br><button class="btn" data-act="tab" data-i="1">Vai a Spese</button></div>';
+  const P = S.people;
+  const quotas = P.map((p, i) => `<div class="q"><div class="av">${esc(p.name[0].toUpperCase())}</div><div class="n"><b>${esc(p.name)}</b><span class="mut">Anticipo ${eur(r.adv[i])}${r.xs[i] ? ' · extra ' + eur(r.xs[i]) : ''}</span></div><div class="v">${eur(r.q[i])}</div></div>`).join('');
+  const lines = [];
+  r.change.forEach(c => lines.push(['🛵', `Il corriere deve dare <b>${eur(c.a)}</b> a <b>${esc(P[c.i].name)}</b>`]));
+  r.tr.forEach(t => lines.push(['👉', `<b>${esc(P[t.f].name)}</b> deve dare <b>${eur(t.a)}</b> a <b>${esc(P[t.t].name)}</b>`]));
+  r.pending.forEach(x => lines.push(['⏳', `<b>${esc(P[x.i].name)}</b> deve ancora pagare <b>${eur(x.a)}</b> al locale/corriere`]));
+  return statusHTML(r) + `<div class="card"><h2>Totale ${eur(r.T2)}</h2>${quotas}</div>
+    <div class="card"><h2>Chi deve a chi</h2>${lines.length ? lines.map(l => `<div class="t"><i>${l[0]}</i><span>${l[1]}</span></div>`).join('') : '<div class="t"><i>✅</i><span>Tutto pari, nessun trasferimento.</span></div>'}</div>`;
+}
+function render(focus) {
+  document.querySelectorAll('.tabs button').forEach((b, i) => b.classList.toggle('on', i === S.tab));
+  $('#back').disabled = S.tab === 0;
+  $('#v').innerHTML = [vPeople, vSpese, vRes][S.tab]();
+  if (focus && $(focus)) $(focus).focus();
+}
+function go(i) { S.tab = i; save(); render(); window.scrollTo(0, 0); }
+
+/* ---------- Riepilogo per WhatsApp ---------- */
+function summary() {
+  const r = calc(), P = S.people, L = [];
+  L.push('🧾 *DivideConto*', '', `💶 Totale: *${eur(r.T2)}*  ·  👥 ${P.length} persone`, '', '📊 *Quote a testa*');
+  P.forEach((p, i) => L.push(`• ${p.name}: ${eur(r.q[i])}` + (r.xs[i] ? ` (di cui extra ${eur(r.xs[i])})` : '')));
+  if (r.ex.length) { L.push('', '🍰 *Extra*'); r.ex.forEach(e => L.push(`• ${e.d} ${eur(e.a)} → ${e.names.join(', ')}`)); }
+  L.push('', '💸 *Chi deve a chi*');
+  r.tr.forEach(t => L.push(`👉 ${P[t.f].name} deve dare ${eur(t.a)} a ${P[t.t].name}`));
+  r.pending.forEach(x => L.push(`⏳ ${P[x.i].name} deve ancora pagare ${eur(x.a)} al locale/corriere`));
+  if (!r.tr.length && !r.pending.length) L.push('✅ Tutto pari!');
+  if (r.change.length) { L.push('', `🛵 *Resto del corriere: ${eur(r.diff)}*`); r.change.forEach(c => L.push(`🛵 Il corriere deve dare ${eur(c.a)} a ${P[c.i].name}`)); }
+  if (r.missing) L.push('', `⚠️ Mancano ${eur(r.missing)} per coprire il totale`);
+  return L.join('\n');
+}
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 1800); }
+async function copy() {
+  if (!S.people.length || !calc().T2) return toast('Aggiungi persone e totale prima di copiare');
+  const txt = summary();
+  try { await navigator.clipboard.writeText(txt); }
+  catch (e) {
+    const a = document.createElement('textarea'); a.value = txt; a.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (_) {} a.remove();
+  }
+  toast('Riepilogo copiato ✔');
+}
+
+/* ---------- Eventi ---------- */
+function addPerson() {
+  const el = $('#pn'), name = el.value.trim();
+  if (!name) return el.focus();
+  S.people.push({id: uid(), name, adv: ''}); save(); render('#pn');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'tab') go(+b.dataset.i);
+  else if (a === 'back') go(Math.max(0, S.tab - 1));
+  else if (a === 'add') addPerson();
+  else if (a === 'rm') { S.people = S.people.filter(p => p.id !== b.dataset.id); save(); render(); }
+  else if (a === 'addx') { S.extras.push({id: uid(), desc: '', amt: '', excl: []}); save(); render(); }
+  else if (a === 'rmx') { S.extras = S.extras.filter(x => x.id !== b.dataset.x); save(); render(); }
+  else if (a === 'chip') {
+    const x = S.extras.find(x => x.id === b.dataset.x), p = b.dataset.p;
+    x.excl = x.excl.includes(p) ? x.excl.filter(i => i !== p) : [...x.excl, p]; save(); render();
+  }
+  else if (a === 'copy') copy();
+  else if (a === 'reset' && confirm('Azzerare tutto e iniziare un nuovo conto?')) { S = blank(); save(); render(); window.scrollTo(0, 0); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'pn') { e.preventDefault(); addPerson(); } });
+document.addEventListener('input', e => {
+  const t = e.target, d = t.dataset;
+  if (t.id === 'tot') S.total = t.value;
+  else if (d.adv) S.people.find(p => p.id === d.adv).adv = t.value;
+  else if (d.ed) S.extras.find(x => x.id === d.ed).desc = t.value;
+  else if (d.ea) S.extras.find(x => x.id === d.ea).amt = t.value;
+  else return;
+  save(); const st = $('#st'); if (st) st.innerHTML = statusHTML(calc());
+});
+
+/* ---------- PWA: icone, manifest dinamico, service worker ---------- */
+(function () {
+  const icon = n => {
+    const c = document.createElement('canvas'); c.width = c.height = n;
+    const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, n, n);
+    g.addColorStop(0, '#8b5cf6'); g.addColorStop(1, '#22c55e');
+    x.fillStyle = g; x.fillRect(0, 0, n, n);
+    x.fillStyle = '#fff'; x.font = `700 ${n * .5}px system-ui,sans-serif`;
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('÷', n / 2, n / 2 + n * .02);
+    return c.toDataURL('image/png');
+  };
+  try {
+    const i192 = icon(192), i512 = icon(512);
+    $('#ati').href = icon(180);
+    const m = {
+      name: 'DivideConto', short_name: 'DivideConto', lang: 'it',
+      description: 'Dividi il conto tra amici',
+      start_url: location.href.split('#')[0], scope: new URL('./', location.href).href,
+      display: 'standalone', orientation: 'portrait',
+      background_color: '#0b0b14', theme_color: '#0b0b14',
+      icons: [
+        {src: i192, sizes: '192x192', type: 'image/png', purpose: 'any maskable'},
+        {src: i512, sizes: '512x512', type: 'image/png', purpose: 'any maskable'}
+      ]
+    };
+    $('#mf').href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(m));
+  } catch (e) {}
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+})();
+
+render();
+</script>
+</body>
+</html>
